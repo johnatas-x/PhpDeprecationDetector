@@ -443,7 +443,10 @@ class PhpCodeFixer {
         if (!empty($identifiers)) {
             foreach ($tokens as $i => $token) {
                 if (in_array($token[0], $identifiers_prefixes, true)) {
-                    if (isset($tokens[$i + 2]) && is_array($tokens[$i + 2]) && $tokens[$i + 2][0] == T_STRING) {
+                    // Newer PHP versions lex reserved words as keywords (e.g. T_FN since 7.4, T_MATCH since
+                    // 8.0): accept any word token after "class", "interface" or "trait".
+                    if (isset($tokens[$i + 2]) && is_array($tokens[$i + 2])
+                        && preg_match('/^[a-z_][a-z0-9_]*$/i', $tokens[$i + 2][1])) {
                         $used_identifier = $tokens[$i + 2];
                         $used_identifier_word = strtolower($used_identifier[1]);
                         if (isset($identifiers[$used_identifier_word])) {

@@ -25,3 +25,5 @@ $p1 = new Point(4, 5);
 // Passing the separator after the array is no longer supported.
 $testArray = [1,2,3,4];
 $result = implode($testArray, "|");
+
+class match {}
