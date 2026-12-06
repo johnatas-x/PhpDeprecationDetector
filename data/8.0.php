@@ -22,13 +22,11 @@ return [
         // @IMAP
         'imap_header' => 'imap_headerinfo',
         // @see LDAP
-        'ldap_set_rebind_proc' => '$callback parameter does not accept empty string anymore; null value shall be used instead.',
         'ldap_sort',
         'ldap_control_paged_result',
         'ldap_control_paged_result_response',
         // @see MB
         'mb_get_info',
-        'mb_parse_str' => 'can no longer be used without specifying a result array.',
         'mbregex_encoding' => 'mb_regex_encoding',
         'mbereg'  => 'mb_ereg',
         'mberegi' => 'mb_eregi',
@@ -43,11 +41,7 @@ return [
         'mbereg_search_getregs' => 'mb_ereg_search_getregs',
         'mbereg_search_getpos'  => 'mb_ereg_search_getpos',
         'mbereg_search_setpos'  => 'mb_ereg_search_setpos',
-        'mb_ereg_replace' => '@mb_ereg_replace_e_modifier',
-        'newInstanceArgs' => 'newInstance(...$args)',
         'fgetss',
-        'push' => 'SplDoublyLinkedList::push() now returns void instead of true',
-        'unshift' => 'SplDoublyLinkedList::unshift() now returns void instead of true',
         //standard
         'convert_cyr_string',
         'ezmlm_hash',
@@ -72,10 +66,6 @@ return [
         //@see LibXML
         'libxml_disable_entity_loader',
         //@see Reflection
-        'getClass' => 'getType() or other Reflection API',
-        'isDisabled' => 'getType() or other Reflection API',
-        'isArray' => 'getType() or other Reflection API',
-        'isCallable' => 'getType() or other Reflection API',
 
         //PostgresSQL
         'pg_errormessage' => 'pg_last_error',
@@ -135,7 +125,7 @@ return [
         'PGSQL_LIBPQ_VERSION_STR' => 'PGSQL_LIBPQ_VERSION',
     ],
     'ini_settings' => [
-        'track_errors ',
+        'track_errors',
         'pdo_odbc.db2_instance_name'
     ],
     'functions_usage' => [
@@ -145,6 +135,5 @@ return [
     'identifiers' => [
         'match',
         'mixed',
-        'Stringable'
     ]
 ];

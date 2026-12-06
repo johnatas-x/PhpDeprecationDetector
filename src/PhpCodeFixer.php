@@ -6,12 +6,12 @@ class PhpCodeFixer {
     /**
      * Version of analyzer
      */
-    const VERSION = '2.0.29';
+    const VERSION = '1.5.0';
 
     /**
      * @var array
      */
-    static public $availableTargets = ['5.3', '5.4', '5.5', '5.6', '7.0', '7.1', '7.2', '7.3', '7.4', '8.0', '8.1'];
+    static public $availableTargets = ['5.3', '5.4', '5.5', '5.6', '7.0', '7.1', '7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5'];
 
     /**
      * @var array Extensions of file to process.
@@ -625,7 +625,7 @@ class PhpCodeFixer {
     {
         // find for deprecated constants
         $deprecated_constants = $this->issuesBank->getAll('constants');
-        $used_constants = array_filter_by_column($tokens, T_STRING, 0, true);
+        $used_constants = $this->getNameTokens($tokens);
         foreach ($used_constants as $used_constant_i => $used_constant) {
             if (isset($deprecated_constants[$used_constant[1]])) {
                 $constant = $deprecated_constants[$used_constant[1]];
@@ -644,7 +644,7 @@ class PhpCodeFixer {
     {
         // find for deprecated functions
         $deprecated_functions = $this->issuesBank->getAll('functions');
-        $used_functions = array_filter_by_column($tokens, T_STRING, 0, true);
+        $used_functions = $this->getNameTokens($tokens);
         foreach ($used_functions as $used_function_i => $used_function) {
             if (isset($deprecated_functions[$used_function[1]])) {
                 $usage_offset = 0;
@@ -660,7 +660,7 @@ class PhpCodeFixer {
                 // additional check for lack of "->" and "::" before this token
                 if (isset($tokens[$used_function_i - 1])
                     && is_array($tokens[$used_function_i - 1])
-                    && in_array($tokens[$used_function_i - 1][0], [T_OBJECT_OPERATOR, T_DOUBLE_COLON], true))
+                    && in_array($tokens[$used_function_i - 1][0], $this->getMemberAccessTokens(), true))
                     continue;
                 // additional check for lack of "function" before this token
                 if (isset($tokens[$used_function_i - 2]) && is_array($tokens[$used_function_i - 2]) && $tokens[$used_function_i - 2][0] === T_FUNCTION)
@@ -671,6 +671,43 @@ class PhpCodeFixer {
                     $used_function[1], ($function[0] != $used_function[1] ? $function[0] : null), $currentFile, $used_function[2], $used_function[3]);
             }
         }
+    }
+
+    /**
+     * Returns name tokens: identifiers (T_STRING) and, on PHP 8+, fully qualified global names
+     * (e.g. "\strftime") stripped from their leading backslash.
+     *
+     * @param array $tokens
+     * @return array Tokens indexed by their position.
+     */
+    protected function getNameTokens(array $tokens)
+    {
+        $fullyQualified = defined('T_NAME_FULLY_QUALIFIED') ? constant('T_NAME_FULLY_QUALIFIED') : null;
+        $names = [];
+        foreach ($tokens as $i => $token) {
+            if (!is_array($token)) {
+                continue;
+            }
+            if ($token[0] === T_STRING) {
+                $names[$i] = $token;
+            } elseif ($fullyQualified !== null && $token[0] === $fullyQualified && strpos($token[1], '\\', 1) === false) {
+                $token[1] = substr($token[1], 1);
+                $names[$i] = $token;
+            }
+        }
+        return $names;
+    }
+
+    /**
+     * @return int[] Tokens accessing a class or object member: "->", "?->" (PHP 8+) and "::".
+     */
+    protected function getMemberAccessTokens()
+    {
+        $tokens = [T_OBJECT_OPERATOR, T_DOUBLE_COLON];
+        if (defined('T_NULLSAFE_OBJECT_OPERATOR')) {
+            $tokens[] = constant('T_NULLSAFE_OBJECT_OPERATOR');
+        }
+        return $tokens;
     }
 
     /**

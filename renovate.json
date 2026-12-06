@@ -1,0 +1,20 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":assignee(johnatas-x)",
+    ":reviewer(johnatas-x)"
+  ],
+  "prHourlyLimit": 3,
+  "minimumReleaseAge": "2 days",
+  "rangeStrategy": "widen",
+  "automerge": true,
+  "automergeType": "pr",
+  "platformAutomerge": true,
+  "packageRules": [
+    {
+      "groupName": "GitHub Actions",
+      "matchManagers": ["github-actions"]
+    }
+  ]
+}

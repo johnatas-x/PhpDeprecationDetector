@@ -22,7 +22,11 @@ function call_with_passing_by_reference(array $usage_tokens, $function) {
     $data = PhpCodeFixer::trimSpaces($data);
 
     foreach ($data as $argI => $arg) {
-        if (isset($arg[0]) && $arg[0] === '&') {
+        // PHP 8 lexes "&" followed by a variable as T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG.
+        $is_ampersand = isset($arg[0]) && ($arg[0] === '&'
+            || (is_array($arg[0]) && defined('T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG')
+                && $arg[0][0] === constant('T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG')));
+        if ($is_ampersand) {
             if (isset($arg[1]) && is_array($arg[1]) && $arg[1][0] === T_VARIABLE) {
                 return 'Call with passing by reference is deprecated. Problem is "&'.$arg[1][1].'"';
             }

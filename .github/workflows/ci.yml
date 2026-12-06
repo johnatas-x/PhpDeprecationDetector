@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+  schedule:
+    # Weekly, to catch upstream breakages.
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: [ '7.1', '7.4', '8.1', '8.2', '8.3', '8.4', '8.5', '8.6' ]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer
+          coverage: none
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      - name: Install dependencies
+        run: composer update --no-progress --no-interaction
+
+      - name: Regression tests
+        run: tests/run.sh
+
+  # Single stable check to require in branch protection (used by Renovate automerge).
+  ci-passed:
+    name: CI passed
+    if: always()
+    needs: [ tests ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check jobs result
+        run: '[ "${{ contains(needs.*.result, ''failure'') || contains(needs.*.result, ''cancelled'') || contains(needs.*.result, ''skipped'') }}" = "false" ]'

@@ -1,128 +1,70 @@
 # PhpDeprecationDetector
 
-PhpDeprecationDetector - analyzer of PHP code to search usages of deprecated functionality in newer interpreter versions - deprecations detector.
+[![CI](https://github.com/johnatas-x/PhpDeprecationDetector/actions/workflows/ci.yml/badge.svg)](https://github.com/johnatas-x/PhpDeprecationDetector/actions/workflows/ci.yml)
+[![Packagist](https://img.shields.io/packagist/v/johnatas-x/php-deprecation-detector)](https://packagist.org/packages/johnatas-x/php-deprecation-detector)
+[![License](https://img.shields.io/packagist/l/johnatas-x/php-deprecation-detector)](LICENSE)
 
-[![Latest Stable Version](https://poser.pugx.org/wapmorgan/php-deprecation-detector/v/stable)](https://packagist.org/packages/wapmorgan/php-deprecation-detector)
-[![Total Downloads](https://poser.pugx.org/wapmorgan/php-deprecation-detector/downloads)](https://packagist.org/packages/wapmorgan/php-deprecation-detector)
-[![License](https://poser.pugx.org/wapmorgan/php-deprecation-detector/license)](https://packagist.org/packages/wapmorgan/php-deprecation-detector)
+Analyzer of PHP code searching usages of functionality **deprecated or removed** in newer PHP versions:
+it helps you find code that can fail after migrating to a newer PHP version.
+
+> [!NOTE]
+> This is the maintained fork of [wapmorgan/PhpDeprecationDetector](https://github.com/wapmorgan/PhpDeprecationDetector):
+> Symfony 7 / 8 support, PHP 8.2 to 8.5 targets, fewer false positives. Same `phpdd` binary and namespace, and it
+> replaces `wapmorgan/php-deprecation-detector` in Composer.
 
 PhpDeprecationDetector detects:
-- Usage of deprecated **functions, variables, constants and ini-directives**.
-- Usage of deprecated **functions functionality**.
-- Usage of **forbidden names or tricks** (e.g. reserved identifiers in newer versions).
 
-It literally helps you find code that can fail after migration to newer PHP version.
+- usage of deprecated or removed **functions, constants, variables and ini directives**;
+- usage of deprecated **function behaviours** (e.g. call-time pass-by-reference);
+- usage of **reserved identifiers** (e.g. a class named `match` since PHP 8.0).
 
-1. [Installation](#installation)
-2. [Usage](#usage)
-  - [Console scanner](#console-scanner)
-  - [Json report format](#json-report-format)
+Detection is based on names: a function, constant or ini directive deprecated only with some arguments, or a deprecated
+method, is not reported. For a complete compatibility check, also use
+[PHPCompatibility](https://github.com/PHPCompatibility/PHPCompatibility).
 
-# Installation
+## Installation
 
-## Phar file
-
-1. Just download a phar from [releases page](https://github.com/wapmorgan/PhpDeprecationDetector/releases) and make executable
-  ```sh
-  chmod +x phpdd-x.x.x.phar
-  ```
-
-2. a. **Local installation**: use it from current folder:
-    ```php
-    ./phpdd-x.x.x.phar -h
-    ```
-
-   b. **Global installation**: move it in to one of folders listed in your `$PATH` and run from any folder:
-    ```sh
-    sudo mv phpdd-x.x.x.phar /usr/local/bin/phpdd
-    phpdd -h
-    ```
-
-## Composer
-Another way to install _phpdd_ is via composer.
-
-1. Install composer:
-  ```sh
-  curl -sS https://getcomposer.org/installer | php
-  ```
-
-2. Install phpdd in global composer dir:
-  ```sh
-  ./composer.phar global require wapmorgan/php-deprecation-detector dev-master
-  ```
-
-3. Run from any folder:
-  ```sh
-  phpdd -h
-  ```
-
-# Usage
-## Console scanner
-To scan your files or folder launch `phpdd` and pass file or directory names.
-
-```
-Description:
-  Analyzes PHP code and searches issues with deprecated functionality in newer interpreter versions.
-
-Usage:
-  scan [options] [--] <files>...
-
-Arguments:
-  files                                    Which files you want to analyze (separate multiple names with a space)?
-
-Options:
-  -t, --target[=TARGET]                    Sets target PHP interpreter version. [default: "8.0"]
-  -a, --after[=AFTER]                      Sets initial PHP interpreter version for checks. [default: "5.3"]
-  -e, --exclude[=EXCLUDE]                  Sets excluded file or directory names for scanning. If need to pass few names, join it with comma.
-  -s, --max-size[=MAX-SIZE]                Sets max size of php file. If file is larger, it will be skipped. [default: "1mb"]
-      --file-extensions[=FILE-EXTENSIONS]  Sets file extensions to be parsed. [default: "php, php5, phtml"]
-      --skip-checks[=SKIP-CHECKS]          Skip all checks containing any of the given values. Pass a comma-separated list for multiple values.
-      --output[=OUTPUT]                    The output type required. Options: stdout, json, junit. Defaults to stdout.
-      --output-file[=OUTPUT-FILE]          File path to store results where output is not stdout.
-  -h, --help                               Display help for the given command. When no command is given display help for the scan command
-  -q, --quiet                              Do not output any message
-  -V, --version                            Display this application version
-      --ansi                               Force ANSI output
-      --no-ansi                            Disable ANSI output
-  -n, --no-interaction                     Do not ask any interactive question
-  -v|vv|vvv, --verbose                     Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug
+```sh
+composer require --dev johnatas-x/php-deprecation-detector
 ```
 
-- By providing additional option `--target` you can specify version of PHP to perform less checks. Available target versions: 5.3, 5.4, 5.5, 5.6, 7.0, 7.1, 7.2, 7.3, 7.4, 8.0. A larger version includes rules for checking from all previous.
-- By providing `--exclude` option you can exclude specific folders or files from analyze. For example, `--exclude vendor` will prevent checking third-party libraries.
-- By providing `--skip-checks` option you can exclude specific checks from analyze.
-- If your files has unusual extension, you can specify all exts by `--file-extensions` option. By default, it uses `php`, `phtml` and `php5`.
-- If you need to generate machine-readable analyze result, use the `--output-file` option to specify path to store the output file as specified on `--output` (json or junit).
+Requires PHP 7.1+ and the `tokenizer` extension.
 
-### Example of usage
-```
-> ./bin/phpdd tests/
-Max file size set to: 1.000 MiB
-Folder /media/wapmorgan/Локальный диск/Документы/PhpDeprecationDetector/tests
-- PHP 5.3 (3) - your version is greater or equal
-+------------+---------+---------------------------------------------------------------------+
-| File:Line  | Type    | Issue                                                               |
-+------------+---------+---------------------------------------------------------------------+
-| /5.3.php:2 | removed | Function dl() is removed.                                           |
-| /5.3.php:3 | removed | Ini define_syslog_variables is removed.                             |
-| /5.3.php:5 | changed | Function usage piet() (@call_with_passing_by_reference) is changed. |
-|            |         | Call with passing by reference is deprecated. Problem is "&$hoho"   |
-+------------+---------+---------------------------------------------------------------------+
+## Usage
 
-- PHP 5.4 (2) - your version is greater or equal
-+------------+---------+-----------------------------------------------+
-| File:Line  | Type    | Issue                                         |
-+------------+---------+-----------------------------------------------+
-| /5.4.php:2 | removed | Function mcrypt_generic_end() is removed.     |
-|            |         | Consider replace with mcrypt_generic_deinit() |
-| /5.4.php:3 | removed | Function magic_quotes_runtime() is removed.   |
-+------------+---------+-----------------------------------------------+
-...
-...
-...
+```sh
+vendor/bin/phpdd [options] <files>...
 ```
 
-## Json report format
+| Option                   | Description                                                                              | Default            |
+|--------------------------|------------------------------------------------------------------------------------------|--------------------|
+| `-t`, `--target`         | Target PHP version: 5.3 → 8.5. A version includes the checks of all previous ones.     | `8.5`              |
+| `-a`, `--after`          | Initial PHP version for checks (skip older checks).                                      | `5.3`              |
+| `-e`, `--exclude`        | Files or directories to exclude, separated by `,` (e.g. `vendor`).                       |                    |
+| `-s`, `--max-size`       | Skip files larger than this size.                                                        | `1mb`              |
+| `--file-extensions`      | File extensions to analyse, separated by `,`.                                            | `php, php5, phtml` |
+| `--skip-checks`          | Skip the checks containing any of the given values, separated by `,`.                    |                    |
+| `--output`               | Output format: `stdout`, `json` or `junit`.                                              | `stdout`           |
+| `--output-file`          | File to write the `json` / `junit` report to.                                            |                    |
+
+The exit code is `1` when issues are found, `0` otherwise.
+
+Example, for a Drupal project migrating to PHP 8.4:
+
+```sh
+vendor/bin/phpdd --target=8.4 --after=8.1 --file-extensions=php,module,inc,install,theme web/modules/custom
+```
+
+With [GrumPHP](https://github.com/phpro/grumphp), use [grumphp-phpdd](https://github.com/johnatas-x/grumphp-phpdd).
+
+## Migrating from wapmorgan/php-deprecation-detector
+
+```sh
+composer remove --dev wapmorgan/php-deprecation-detector
+composer require --dev johnatas-x/php-deprecation-detector
+```
+
+## JSON report format
 Also, you can store analyze result in json format for automatic check. Pass `--output-file=FILENAME` to write result to **FILENAME** file or do not set to output to *stdout*.
 
 ## Junit report format
@@ -166,3 +108,18 @@ composer require macfja/phar-builder
 echo phar.readonly=0 >> /usr/local/etc/php/php-cli.ini
 composer run-script build
 ```
+
+## Contributing
+
+Checks live in `data/<version>.php` (functions, constants, ini directives, identifiers, variables, …). Each entry flags
+every usage of a name, so only add names that can't cause false positives. Sample files in `tests/` are scanned by
+`tests/run.sh`, which compares the number of issues with `tests/expected.txt`:
+
+```sh
+composer install
+tests/run.sh
+```
+
+## License
+
+BSD-3-Clause, see [LICENSE](LICENSE).

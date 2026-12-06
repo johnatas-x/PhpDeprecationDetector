@@ -22,6 +22,6 @@ return [
         'object',
     ],
     'variables' => [
-        'php_errormsg',
+        '$php_errormsg',
     ],
 ];

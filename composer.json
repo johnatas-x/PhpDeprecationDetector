@@ -1,42 +1,77 @@
 {
     "name": "johnatas-x/php-deprecation-detector",
-    "description": "Analyzer of PHP code to search issues with deprecated functionality in newer interpreter versions.",
-    "type": "package",
+    "description": "Analyzer of PHP code searching usages of functionality deprecated or removed in newer PHP versions (maintained fork of wapmorgan/php-deprecation-detector).",
     "license": "BSD-3-Clause",
+    "type": "library",
+    "keywords": [
+        "php",
+        "deprecation",
+        "static-analysis",
+        "migration",
+        "compatibility",
+        "phpdd"
+    ],
+    "authors": [
+        {
+            "name": "wapmorgan",
+            "email": "wapmorgan@gmail.com",
+            "role": "Original author"
+        },
+        {
+            "name": "Johnatas",
+            "role": "Fork maintainer"
+        }
+    ],
+    "homepage": "https://github.com/johnatas-x/PhpDeprecationDetector",
+    "support": {
+        "issues": "https://github.com/johnatas-x/PhpDeprecationDetector/issues",
+        "source": "https://github.com/johnatas-x/PhpDeprecationDetector"
+    },
     "require": {
-        "php": ">=5.4",
-        "ext-tokenizer":"*",
+        "php": ">=7.1",
+        "ext-tokenizer": "*",
         "ext-json": "*",
         "symfony/console": "^3.4|^4.0|^5.0|^6.0|^7.0|^8.0"
+    },
+    "replace": {
+        "wapmorgan/php-code-fixer": "self.version",
+        "wapmorgan/php-deprecation-detector": "^2.0"
     },
     "suggest": {
         "ext-json": "Adds ability to store report in JSON format",
         "macfja/phar-builder": "To build phar"
     },
-    "replace": {
-        "wapmorgan/php-code-fixer": "self.version"
-    },
     "autoload": {
         "psr-4": {
             "wapmorgan\\PhpCodeFixer\\": "src/"
         },
-        "files": ["src/functions.php"]
+        "files": [
+            "src/functions.php"
+        ]
     },
-    "bin": ["bin/phpdd"],
+    "bin": [
+        "bin/phpdd"
+    ],
     "extra": {
         "phar-builder": {
             "compression": "BZip2",
             "name": "phpdd-dev.phar",
             "output-dir": "./",
             "entry-point": "bin/phpdd",
-            "include": ["bin", "data"],
+            "include": [
+                "bin",
+                "data"
+            ],
             "events": {
-                "command.package.start" : "git describe --tags > bin/version.txt",
+                "command.package.start": "git describe --tags > bin/version.txt",
                 "command.package.end": "cp phpdd-dev.phar phpdd-`cat bin/version.txt`.phar && chmod +x phpdd-`cat bin/version.txt`.phar && rm bin/version.txt"
             }
         }
     },
     "scripts": {
         "build": "phar-builder package composer.json"
+    },
+    "config": {
+        "sort-packages": true
     }
 }
